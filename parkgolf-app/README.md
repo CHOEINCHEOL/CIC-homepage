@@ -37,7 +37,7 @@ npx expo start
 연결하지 않으면 지금처럼 '기기 안 모드'로 작동함.
 
 1. https://supabase.com 에서 새 프로젝트를 만듦 (지역: Northeast Asia (Seoul) 권장)
-2. 대시보드 **SQL Editor**에 `supabase/migrations/20261217000000_parkgolf_init.sql` 내용을 통째로 붙여 넣고 실행
+2. 대시보드 **SQL Editor**에 `supabase/migrations/20261217000000_parkgolf_init.sql` 내용을 통째로 붙여 넣고 실행 (여러 번 실행해도 안전함. 결과표에 정상 4줄이 보이면 완료)
 3. **Authentication > Sign In / Providers**에서
    - Email 로그인 켜기 (관리자용)
    - **Anonymous sign-ins 켜기** (이용자가 회원가입 없이 예약하도록)

@@ -1,5 +1,6 @@
 -- 영암 파크골프장 앱: 공개 안내 내용, 관리자, 예약, 사진 저장소
 -- Supabase 대시보드 > SQL Editor 에 통째로 붙여 넣고 실행하면 됨.
+-- 여러 번 실행해도 안전함 (이미 있는 것은 건너뛰거나 새로 고침). 맨 아래 결과표에서 설치 상태를 확인함.
 
 -- ─────────────────────────────────────────────
 -- 0. 비공개 스키마 (Data API로 노출되지 않음)
@@ -12,13 +13,14 @@ revoke all on schema private from public;
 --    사용자 추가는 SQL Editor에서만:
 --    insert into public.admins (user_id) select id from auth.users where email = '관리자 이메일';
 -- ─────────────────────────────────────────────
-create table public.admins (
+create table if not exists public.admins (
   user_id uuid primary key references auth.users (id) on delete cascade,
   created_at timestamptz not null default now()
 );
 alter table public.admins enable row level security;
 
 -- 로그인한 사람은 자기 자신이 관리자인지만 볼 수 있음
+drop policy if exists "admins: read own row" on public.admins;
 create policy "admins: read own row" on public.admins
   for select to authenticated
   using ((select auth.uid()) = user_id);
@@ -28,7 +30,7 @@ grant select on public.admins to authenticated;
 -- ─────────────────────────────────────────────
 -- 2. 공개 안내 내용 (시설정보·요금·공지·코스) : 한 줄(JSON)
 -- ─────────────────────────────────────────────
-create table public.site_content (
+create table if not exists public.site_content (
   id smallint primary key default 1 check (id = 1),
   content jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now(),
@@ -39,14 +41,17 @@ alter table public.site_content enable row level security;
 insert into public.site_content (id, content) values (1, '{}'::jsonb)
   on conflict (id) do nothing;
 
+drop policy if exists "site_content: anyone can read" on public.site_content;
 create policy "site_content: anyone can read" on public.site_content
   for select to anon, authenticated
   using (true);
 
+drop policy if exists "site_content: admins insert" on public.site_content;
 create policy "site_content: admins insert" on public.site_content
   for insert to authenticated
   with check (exists (select 1 from public.admins a where a.user_id = (select auth.uid())));
 
+drop policy if exists "site_content: admins update" on public.site_content;
 create policy "site_content: admins update" on public.site_content
   for update to authenticated
   using (exists (select 1 from public.admins a where a.user_id = (select auth.uid())))
@@ -67,6 +72,7 @@ begin
 end;
 $$;
 
+drop trigger if exists site_content_touch on public.site_content;
 create trigger site_content_touch
   before insert or update on public.site_content
   for each row execute function private.touch_site_content();
@@ -75,7 +81,7 @@ create trigger site_content_touch
 -- 3. 예약
 --    이용자는 앱에서 익명 로그인(Anonymous sign-in) 후 예약함.
 -- ─────────────────────────────────────────────
-create table public.reservations (
+create table if not exists public.reservations (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   play_date date not null,
@@ -85,9 +91,10 @@ create table public.reservations (
   created_at timestamptz not null default now(),
   constraint reservations_one_per_day unique (user_id, play_date)
 );
-create index reservations_slot_idx on public.reservations (play_date, course_id, tee_time);
+create index if not exists reservations_slot_idx on public.reservations (play_date, course_id, tee_time);
 alter table public.reservations enable row level security;
 
+drop policy if exists "reservations: read own or admin" on public.reservations;
 create policy "reservations: read own or admin" on public.reservations
   for select to authenticated
   using (
@@ -95,10 +102,12 @@ create policy "reservations: read own or admin" on public.reservations
     or exists (select 1 from public.admins a where a.user_id = (select auth.uid()))
   );
 
+drop policy if exists "reservations: insert own" on public.reservations;
 create policy "reservations: insert own" on public.reservations
   for insert to authenticated
   with check ((select auth.uid()) = user_id);
 
+drop policy if exists "reservations: cancel own future or admin" on public.reservations;
 create policy "reservations: cancel own future or admin" on public.reservations
   for delete to authenticated
   using (
@@ -176,6 +185,7 @@ $$;
 
 revoke all on function private.check_reservation() from public;
 
+drop trigger if exists reservations_check on public.reservations;
 create trigger reservations_check
   before insert on public.reservations
   for each row execute function private.check_reservation();
@@ -204,19 +214,34 @@ insert into storage.buckets (id, name, public)
 values ('park-photos', 'park-photos', true)
 on conflict (id) do nothing;
 
+drop policy if exists "park-photos: admins read" on storage.objects;
 create policy "park-photos: admins read" on storage.objects
   for select to authenticated
   using (bucket_id = 'park-photos' and exists (select 1 from public.admins a where a.user_id = (select auth.uid())));
 
+drop policy if exists "park-photos: admins upload" on storage.objects;
 create policy "park-photos: admins upload" on storage.objects
   for insert to authenticated
   with check (bucket_id = 'park-photos' and exists (select 1 from public.admins a where a.user_id = (select auth.uid())));
 
+drop policy if exists "park-photos: admins update" on storage.objects;
 create policy "park-photos: admins update" on storage.objects
   for update to authenticated
   using (bucket_id = 'park-photos' and exists (select 1 from public.admins a where a.user_id = (select auth.uid())))
   with check (bucket_id = 'park-photos' and exists (select 1 from public.admins a where a.user_id = (select auth.uid())));
 
+drop policy if exists "park-photos: admins delete" on storage.objects;
 create policy "park-photos: admins delete" on storage.objects
   for delete to authenticated
   using (bucket_id = 'park-photos' and exists (select 1 from public.admins a where a.user_id = (select auth.uid())));
+
+-- ─────────────────────────────────────────────
+-- 5. 설치 확인 (결과표에 '정상' 4줄이 보이면 완료)
+-- ─────────────────────────────────────────────
+select item as "확인 항목", case when ok then '정상' else '없음' end as "결과"
+from (values
+  ('관리자 명단 (admins)', to_regclass('public.admins') is not null),
+  ('안내 내용 (site_content)', exists (select 1 from public.site_content where id = 1)),
+  ('예약 (reservations)', to_regclass('public.reservations') is not null),
+  ('사진 저장소 (park-photos)', exists (select 1 from storage.buckets where id = 'park-photos'))
+) as t(item, ok);
