@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d3f1c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="영암파크골프장">
+<title>영암 파크골프장 모바일 이용법</title>
+<style>
+  /* ===== 색과 크기 (어르신 기준: 본문 20px, 글씨 크게 24px) ===== */
+  :root {
+    --bg: #f5f8f0;
+    --surface: #ffffff;
+    --surface-soft: #eaf2e3;
+    --border: #b9cba6;
+    --text: #11200c;
+    --text-muted: #38492f;
+    --green: #17612c;
+    --green-dark: #0d3f1c;
+    --green-light: #dcefdf;
+    --amber: #7a4304;
+    --amber-bg: #ffefc8;
+    --red: #9c1418;
+    --red-bg: #ffe2e2;
+    --shadow: 0 3px 12px rgba(15, 40, 15, 0.10);
+    --base-size: 20px;
+    --pad: 16px;
+    --radius: 20px;
+    --head-a: #0d3f1c;
+    --head-b: #17612c;
+    --fill: #17612c;
+    --fill-text: #ffffff;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f140e;
+      --surface: #1a2118;
+      --surface-soft: #232d20;
+      --border: #4a5c42;
+      --text: #ffffff;
+      --text-muted: #d3e0cc;
+      --green: #5fc07a;
+      --green-dark: #a7e0b6;
+      --green-light: #1d3323;
+      --amber: #ffd166;
+      --amber-bg: #3a2a08;
+      --red: #ff8f8f;
+      --red-bg: #3d1414;
+      --shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
+      --head-a: #09220f;
+      --head-b: #16482a;
+      --fill: #5fc07a;
+      --fill-text: #06180d;
+    }
+  }
+
+  html.large-text { --base-size: 24px; }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans KR', 'SamsungOneKorean', Roboto, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    font-size: var(--base-size);
+    line-height: 1.55;
+    -webkit-text-size-adjust: 100%;
+    word-break: keep-all;
+  }
+
+  body { overscroll-behavior-y: contain; }
+
+  .app-shell {
+    max-width: 720px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+
+  /* ===== 맨 위 간판 ===== */
+  .topbar {
+    background: linear-gradient(150deg, var(--head-a), var(--head-b));
+    color: #ffffff;
+    padding: 16px 16px;
+    border-bottom-left-radius: 24px;
+    border-bottom-right-radius: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .topbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; }
+
+  .brand-mark {
+    width: 44px; height: 44px; border-radius: 14px;
+    background: rgba(255, 255, 255, 0.22);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex: 0 0 auto;
+  }
+
+  .brand-text { min-width: 0; }
+
+  .brand-title {
+    margin: 0;
+    word-break: keep-all;
+    font-size: 1.1em;
+    font-weight: 900;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .font-btn {
+    flex: 0 0 auto;
+    min-height: 56px;
+    padding: 8px 14px;
+    border-radius: 16px;
+    border: 2px solid #ffffff;
+    background: rgba(0, 0, 0, 0.25);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+    margin-left: auto;
+  }
+
+  .font-btn[aria-pressed="true"] { background: #ffffff; color: #0d3f1c; border-color: #ffffff; }
+
+  /* ===== 버튼 공통: 높이 56px 이상 ===== */
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 60px;
+    padding: 14px 16px;
+    border-radius: 18px;
+    border: 2px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 1em;
+    font-weight: 900;
+    line-height: 1.3;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    background: var(--fill);
+    border-color: var(--fill);
+    color: var(--fill-text);
+    min-height: 68px;
+    font-size: 1.08em;
+  }
+
+  .btn-ghost { background: var(--surface); }
+
+  .btn-danger {
+    background: var(--red-bg);
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  .btn-call {
+    min-height: 60px;
+    margin-top: 12px;
+    background: var(--fill);
+    border-color: var(--fill);
+    color: var(--fill-text);
+    font-size: 1.05em;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .btn:disabled { opacity: 0.5; cursor: default; }
+
+  /* ===== 오늘 운영 상태 ===== */
+  .status {
+    margin: 0 0 14px;
+    padding: 16px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .status.open { border-color: var(--green); background: var(--green-light); }
+  .status.break { border-color: var(--amber); background: var(--amber-bg); }
+  .status.closed { border-color: var(--red); background: var(--red-bg); }
+
+  .status-date { font-size: 0.88em; font-weight: 900; color: var(--text-muted); }
+
+  .status-main { font-size: 1.32em; font-weight: 900; line-height: 1.25; margin-top: 2px; }
+
+  .status-desc { font-size: 0.95em; font-weight: 800; color: var(--text-muted); margin-top: 4px; }
+
+  /* ===== 본문 카드 ===== */
+  .main-content { padding: 4px var(--pad) 20px; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin: 12px 0;
+    box-shadow: var(--shadow);
+  }
+
+  .card-title {
+    margin: 0 0 12px;
+    font-size: 1.12em;
+    font-weight: 900;
+    line-height: 1.3;
+  }
+
+  .lead { margin: 0 0 12px; font-size: 0.98em; font-weight: 700; color: var(--text-muted); }
+
+  .lead-strong { margin: 0 0 6px; font-size: 1.1em; font-weight: 900; }
+
+  /* ===== 공지 ===== */
+  .notice-main { padding: 2px 0 4px; }
+
+  .notice-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.82em;
+    font-weight: 900;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--green-light);
+    color: var(--green-dark);
+  }
+
+  .tag-warn { background: var(--amber-bg); color: var(--amber); }
+
+  .notice-date { font-size: 0.85em; font-weight: 800; color: var(--text-muted); }
+
+  .notice-title { margin: 0 0 6px; font-size: 1.2em; font-weight: 900; line-height: 1.35; }
+
+  .notice-body { margin: 0; font-size: 1em; font-weight: 700; line-height: 1.6; }
+
+  .notice-list { margin-top: 6px; }
+
+  .notice-item {
+    padding: 14px;
+    border-radius: 16px;
+    background: var(--surface-soft);
+    margin-top: 10px;
+  }
+
+  .notice-item .notice-title { font-size: 1.05em; }
+  .notice-item .notice-body { font-size: 0.95em; }
+
+  /* ===== 회원(등록) 카드 ===== */
+  .member-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+  .member-name { font-size: 1.1em; font-weight: 900; }
+
+  .member-detail { font-size: 0.9em; font-weight: 700; color: var(--text-muted); }
+
+  .member-row .btn { width: auto; min-width: 120px; flex: 0 0 auto; padding-left: 18px; padding-right: 18px; }
+
+  /* ===== 날씨 ===== */
+  .weather-main { display: flex; align-items: center; gap: 16px; }
+  .weather-icon { font-size: 3.2em; line-height: 1; }
+  .weather-temp { font-size: 1.7em; font-weight: 900; line-height: 1.15; }
+  .weather-cond { font-size: 1em; font-weight: 800; color: var(--text-muted); }
+
+  .weather-rows { margin: 12px 0 4px; }
+
+  .wx-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 1em;
+  }
+
+  .wx-row:last-child { border-bottom: none; }
+  .wx-row span { font-weight: 800; color: var(--text-muted); }
+  .wx-row strong { font-weight: 900; }
+
+  .weather-when { font-size: 0.85em; font-weight: 700; color: var(--text-muted); margin-bottom: 12px; }
+
+  /* ===== 점수표 ===== */
+  .player-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+
+  .player-tab {
+    min-width: 0;
+    min-height: 56px;
+    padding: 10px 4px;
+    border-radius: 14px;
+    border: 2px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.85em;
+    font-weight: 900;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .player-tab.active { background: var(--fill); border-color: var(--fill); color: var(--fill-text); }
+
+  #playerNameHelp { margin: 8px 0 0; }
+
+  .field-label { display: block; font-size: 0.92em; font-weight: 900; margin-bottom: 6px; }
+
+  .nb { white-space: nowrap; }
+
+  .field::placeholder { color: #55654c; opacity: 1; }
+
+  .field {
+    width: 100%;
+    min-height: 60px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 2px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 1em;
+    font-weight: 800;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .course-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+
+  .course-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 64px;
+    padding: 8px 6px;
+    border-radius: 16px;
+    border: 2px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 1em;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .course-btn span { font-size: 0.72em; font-weight: 800; color: var(--text-muted); }
+  .course-btn.active { background: var(--fill); border-color: var(--fill); color: var(--fill-text); }
+  .course-btn.active span { color: var(--fill-text); }
+
+  .hole-card {
+    background: var(--surface);
+    border: 3px solid var(--green);
+    border-radius: 24px;
+    padding: 18px 16px 16px;
+    margin: 12px 0;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+
+  .hole-name { display: block; font-size: 1.35em; font-weight: 900; line-height: 1.25; }
+  .hole-par { display: block; font-size: 0.95em; font-weight: 800; color: var(--text-muted); margin-top: 2px; }
+
+  .big-score { font-size: 2.3em; font-weight: 900; line-height: 1.1; margin: 10px 0 2px; }
+
+  .score-help { font-size: 0.92em; font-weight: 800; color: var(--text-muted); min-height: 1.5em; }
+
+  .step-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0 4px; }
+
+  .step-btn {
+    min-height: 92px;
+    border-radius: 22px;
+    border: 3px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 2.1em;
+    font-weight: 900;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .step-btn.plus { background: var(--fill); border-color: var(--fill); color: var(--fill-text); }
+
+  .score-hint { min-height: 1.4em; font-size: 0.88em; font-weight: 900; color: var(--amber); margin: 4px 0 0; }
+
+  .hole-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+  .hole-nav .btn { min-height: 64px; font-size: 0.95em; padding: 10px 8px; }
+
+  .hole-pos { font-size: 0.85em; font-weight: 800; color: var(--text-muted); margin-top: 8px; }
+
+  .sum-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sum-row:last-child { border-bottom: none; }
+  .sum-label { font-size: 1em; font-weight: 800; }
+  .sum-val { font-size: 1.12em; font-weight: 900; color: var(--green-dark); text-align: right; }
+
+  .ap-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ap-row:last-child { border-bottom: none; }
+  .ap-name { font-size: 1em; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ap-nums { font-size: 0.9em; font-weight: 800; color: var(--text-muted); }
+
+  .hole-list-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hole-list-row:last-child { border-bottom: none; }
+  .hl-left { font-size: 0.95em; font-weight: 800; }
+  .hl-left small { font-size: 0.8em; color: var(--text-muted); font-weight: 700; }
+  .hl-right { font-size: 1.05em; font-weight: 900; }
+
+  .confirm-box {
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 18px;
+    background: var(--red-bg);
+    border: 2px solid var(--red);
+    display: none;
+  }
+
+  .confirm-box.show { display: block; }
+  .confirm-text { font-size: 1.02em; font-weight: 900; margin-bottom: 12px; }
+  .confirm-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .confirm-row .btn { flex: 1 1 120px; }
+
+  /* ===== 안내 ===== */
+  .info-rows { list-style: none; margin: 0; padding: 0; }
+
+  .info-rows li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .info-rows li:last-child { border-bottom: none; }
+  .info-rows strong { font-size: 0.9em; font-weight: 900; color: var(--green-dark); }
+  .info-rows span { font-size: 1em; font-weight: 700; }
+
+  .fee-block { padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .fee-block:last-child { border-bottom: none; }
+
+  .fee-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .fee-name { font-size: 1.05em; font-weight: 900; }
+  .fee-price { font-size: 1.1em; font-weight: 900; white-space: nowrap; }
+
+  .fee-notes { margin: 6px 0 0; padding-left: 18px; font-size: 0.92em; font-weight: 700; }
+  .fee-notes li { margin-bottom: 4px; }
+
+  .link-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .link-grid .btn { min-height: 64px; font-size: 0.95em; padding: 10px 8px; }
+
+  details.faq {
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface-soft);
+    margin-bottom: 10px;
+  }
+
+  details.faq:last-child { margin-bottom: 0; }
+
+  details.faq summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 16px;
+    font-size: 1em;
+    font-weight: 900;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  details.faq summary::-webkit-details-marker { display: none; }
+  details.faq summary::after { content: '＋'; font-size: 1.15em; font-weight: 900; color: var(--green); flex: 0 0 auto; }
+  details.faq[open] summary::after { content: '−'; }
+
+  .faq-a { margin: 0; padding: 0 16px 16px; font-size: 0.97em; font-weight: 700; line-height: 1.6; }
+
+  .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .switch-row .btn { width: auto; min-width: 150px; flex: 0 0 auto; }
+
+  /* ===== 등록(가입) 화면 ===== */
+  .form-group { margin-bottom: 14px; }
+  .form-note { font-size: 0.85em; font-weight: 700; color: var(--text-muted); margin-top: 4px; }
+
+  .form-error {
+    display: none;
+    margin-bottom: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--amber-bg);
+    border: 2px solid var(--amber);
+    color: var(--amber);
+    font-size: 0.95em;
+    font-weight: 900;
+  }
+
+  .form-error.show { display: block; }
+
+  .radio-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .radio-btn {
+    min-height: 64px;
+    padding: 10px 8px;
+    border-radius: 16px;
+    border: 2px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.95em;
+    font-weight: 900;
+    cursor: pointer;
+    line-height: 1.3;
+  }
+
+  .radio-btn.selected { background: var(--fill); border-color: var(--fill); color: var(--fill-text); }
+
+  .done-box {
+    display: none;
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 18px;
+    background: var(--green-light);
+    border: 3px solid var(--green);
+    text-align: center;
+  }
+
+  .done-box.show { display: block; }
+  .done-title { font-size: 1.15em; font-weight: 900; margin-bottom: 4px; }
+  .done-text { font-size: 0.95em; font-weight: 800; color: var(--text-muted); margin-bottom: 14px; }
+
+  /* ===== 하단 탭 (4개, 높이 60px 이상) ===== */
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--surface);
+    border-top: 2px solid var(--border);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    z-index: 30;
+    
+  }
+
+  @media (min-width: 741px) {
+    .bottom-nav {
+      max-width: 720px;
+      margin: 0 auto;
+      border-left: 2px solid var(--border);
+      border-right: 2px solid var(--border);
+      border-radius: 20px 20px 0 0;
+    }
+  }
+
+  .nav-btn {
+    min-width: 0;
+    min-height: 62px;
+    border: none;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    padding: 6px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    font-size: 0.8em;
+    font-weight: 900;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .nav-btn .icon { font-size: 1.5em; line-height: 1.1; }
+  .nav-btn .label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nav-btn.active { background: var(--green-light); color: var(--green-dark); }
+
+  @media (prefers-color-scheme: dark) {
+    .nav-btn.active { background: #22412c; color: #b6ecc4; }
+  }
+
+  /* 좁은 화면 + 글씨 크게: 간판 제목을 살짝 줄여 '글씨/보통 크기' 버튼과 한 줄에 둔다 */
+  @media (max-width: 380px) {
+    html.large-text .brand-title { font-size: 1.02em; }
+  }
+
+  /* 아주 좁은 화면(360px 이하)에서 여백만 살짝 줄임 */
+  @media (max-width: 380px) {
+    :root { --pad: 12px; }
+    .card, .status, .hole-card { padding-left: 14px; padding-right: 14px; }
+  }
+
+  @media (max-width: 340px) {
+    :root { --pad: 10px; }
+    .step-row { gap: 10px; }
+    .step-btn { min-height: 84px; font-size: 1.9em; }
+  }
+    .park-welcome { margin: 16px 0 8px; border-radius: 18px; overflow: hidden; background: #edf5e5; }
+    .park-welcome img { display: block; width: 100%; height: auto; }
+    .official-info { margin: 6px 0 16px; text-align: center; }
+    .official-link-help { font-size: 0.85em; color: var(--text-muted); }
+    .official-link-help summary { padding: 8px 0; cursor: pointer; }
+    .official-link-help p { margin: 4px 0; }
+    .official-link-help code { display: block; overflow-wrap: anywhere; user-select: all; }
+    .official-info a { display: inline-block; padding: 9px 2px; color: #b42318; text-decoration: underline; font-weight: 900; }
+    @media (prefers-color-scheme: dark) {
+      .official-info a { color: #ff8881; }
+    }
+  </style>
+</head>
+<body>
+<!-- ============================================================
+     안드로이드폰용 파일 (크롬에서 열고 홈 화면에 추가)
+     ※ 고치는 곳 (운영자용)
+       1) 공지사항 : 아래 NOTICE 블록의 JSON (첫 번째 글이 맨 위에 크게 나옵니다)
+       2) 오늘 날씨 : 아래 WEATHER 블록의 JSON
+     ============================================================ -->
+<div class="app-shell">
+
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">⛳</span>
+        <div class="brand-text">
+          <h1 class="brand-title">영암 파크골프장 모바일 이용법</h1>
+        </div>
+      </div>
+      <button type="button" class="font-btn" id="fontBtn" aria-pressed="false">글씨 크게</button>
+    </div>
+  </header>
+
+  <main class="main-content">
+
+    <!-- ================= 탭 1 : 공지 (첫 화면) ================= -->
+    <section class="tab-panel active" id="tab-notice">
+      <section class="status" id="statusBox" aria-live="polite">
+        <div class="status-date" id="statusDate">오늘 운영 안내</div>
+        <div class="status-main" id="statusMain">확인 중…</div>
+        <div class="status-desc" id="statusDesc"></div>
+        <a class="btn btn-call" href="tel:0614702795">📞 061-470-2795</a>
+      </section>
+
+
+      <div class="park-welcome">
+        <img src="parkgolf-welcome.svg" width="720" height="280" alt="잔디 위 파크골프 깃발과 채를 든 공 캐릭터">
+      </div>
+      <div class="official-info">
+        <a href="https://www.eshare.go.kr/UserPortal/Upv/UprResrcGym/index.do?rsrc_no=GE26M4939553" target="_top" referrerpolicy="no-referrer">공유누리 공식 안내 열기</a>
+        <details class="official-link-help">
+          <summary>링크가 열리지 않을 때</summary>
+          <p>아래 주소를 복사해 Chrome이나 Safari 주소창에 붙여 넣으세요.</p>
+          <code>https://www.eshare.go.kr/UserPortal/Upv/UprResrcGym/index.do?rsrc_no=GE26M4939553</code>
+        </details>
+      </div>
+
+      <!-- 공지 데이터 : 여기만 고치면 화면에 바로 반영됩니다 -->
+      <!-- NOTICE:START -->
+      <script type="application/json" id="noticeData">
+      [
+        {
+          "date": "2026-11-01",
+          "tag": "예약",
+          "warn": true,
+          "title": "12월 31일까지 목·금 오후 2~4시 일반 예약 마감",
+          "body": "2026년 11월 1일부터 12월 31일까지 매주 목·금요일 오후 2시부터 4시까지는 스포츠클럽 파크골프 강습으로 일반 예약이 마감되었습니다."
+        },
+        {
+          "date": "2026-12-01",
+          "tag": "운영 시간",
+          "warn": false,
+          "title": "12월부터 2월까지는 오전 9시에 엽니다",
+          "body": "오전은 9시부터 12시까지, 오후는 1시부터 5시까지입니다. 낮 12시부터 1시까지는 코스 정비로 들어가실 수 없습니다."
+        },
+        {
+          "date": "2026-12-01",
+          "tag": "휴장",
+          "warn": true,
+          "title": "내년 3월 1일부터 4월 30일까지 쉽니다",
+          "body": "잔디를 보호하는 기간입니다. 봄에 오시려면 5월부터 이용하실 수 있습니다."
+        },
+        {
+          "date": "2026-12-01",
+          "tag": "이용 안내",
+          "warn": false,
+          "title": "영암군민은 무료입니다 (신분증 원본 지참)",
+          "body": "65세 이상 어르신, 국가유공자, 장애인, 기초생활수급자, 다자녀가정은 50% 할인입니다. 할인은 신분증 같은 증빙 서류 원본을 안내소에 보여 주셔야 됩니다."
+        }
+      ]
+      </script>
+      <!-- NOTICE:END -->
+
+      <div class="card">
+        <h2 class="card-title">📢 공지사항</h2>
+        <article class="notice-main" id="noticeMain">
+          <div class="notice-meta"><span class="tag" id="noticeTag">공지</span><span class="notice-date" id="noticeDate"></span></div>
+          <h3 class="notice-title" id="noticeTitle">공지를 불러오는 중입니다</h3>
+          <p class="notice-body" id="noticeBody"></p>
+        </article>
+        <button type="button" class="btn btn-ghost" id="moreBtn" aria-expanded="false" style="margin-top:14px;">공지 더 보기</button>
+        <div class="notice-list" id="noticeList" hidden></div>
+      </div>
+
+      <!-- 등록 안내 (등록 전에만 보임) -->
+      <div class="card" id="joinPrompt">
+        <h2 class="card-title">📲 처음 오셨나요?</h2>
+        <p class="lead">성함을 등록하면 이 휴대폰에서 이름을 눌러 점수를 적을 수 있습니다.</p>
+        <button type="button" class="btn btn-primary" id="goJoinBtn">10초 등록하기</button>
+      </div>
+
+      <!-- 등록 후 보이는 내 정보 -->
+      <div class="card" id="memberCard" hidden>
+        <div class="member-row">
+          <div style="min-width:0;">
+            <div class="member-name" id="memberWelcome">등록되었습니다</div>
+            <div class="member-detail" id="memberDetail"></div>
+          </div>
+          <button type="button" class="btn btn-ghost" id="editMemberBtn">내 정보</button>
+        </div>
+      </div>
+
+      <!-- 오늘 날씨 : 여기만 고치면 화면에 바로 반영됩니다 -->
+      <!-- WEATHER:START -->
+      <script type="application/json" id="weatherData">
+      {
+        "date": "2026-12-11",
+        "day": "12월 11일 금요일",
+        "icon": "⛅",
+        "condition": "구름 많음",
+        "temp": "6~10도",
+        "rain": "비 없음",
+        "wind": "바람 약함 (시속 15km)"
+      }
+      </script>
+      <!-- WEATHER:END -->
+
+      <div class="card">
+        <h2 class="card-title">🌤 날씨 안내</h2>
+        <div class="weather-main">
+          <div class="weather-icon" id="wxIcon" aria-hidden="true">⛅</div>
+          <div style="min-width:0;">
+            <div class="weather-temp" id="wxTemp">6~10도</div>
+            <div class="weather-cond" id="wxCond">구름 많음</div>
+          </div>
+        </div>
+        <div class="weather-rows">
+          <div class="wx-row"><span>비</span><strong id="wxRain">비 없음</strong></div>
+          <div class="wx-row"><span>바람</span><strong id="wxWind">바람 약함</strong></div>
+        </div>
+        <div class="weather-when" id="wxWhen">12월 11일 금요일 기준</div>
+        <p class="lead">위 날씨는 2026년 12월 11일 자료입니다. 최신 예보는 아래에서 확인해 주세요.</p>
+        <a class="btn btn-ghost" href="https://www.weather.go.kr/w/forecast/overall/short-term.do" target="_blank" rel="noopener">기상청 날씨 자세히 보기</a>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">⚡ 바로 가기</h2>
+        <a class="btn btn-primary" href="#score" id="goScoreBtn">점수표 적으러 가기</a>
+      </div>
+    </section>
+
+    <!-- ================= 탭 2 : 점수표 ================= -->
+    <section class="tab-panel" id="tab-score">
+      <div class="card">
+        <h2 class="card-title">👤 누구 점수를 적나요?</h2>
+        <div class="player-tabs" id="playerTabs" role="group" aria-label="선수 선택"></div>
+        <label class="field-label" for="playerNameInput">이름 적기 (<span id="playerNameNumber">1번 선수</span>)</label>
+        <input class="field" type="text" id="playerNameInput" maxlength="12" placeholder="예: 김철수 또는 Alex" autocomplete="off" aria-describedby="playerNameHelp">
+        <p class="lead" id="playerNameHelp">선수를 고르고 이름을 적으세요. 한글·영문 이름은 이 브라우저에 자동 저장됩니다.</p>
+      </div>
+
+      <div class="course-switch">
+        <button type="button" class="course-btn active" data-course="A">A코스<span>1~9홀</span></button>
+        <button type="button" class="course-btn" data-course="B">B코스<span>1~9홀</span></button>
+      </div>
+
+      <div class="hole-card">
+        <span class="hole-name" id="holeName">A코스 1홀</span>
+        <span class="hole-par" id="holePar">이 홀 기준 3타</span>
+        <div class="big-score" id="bigScore" aria-live="polite">—</div>
+        <div class="score-help" id="scoreHelp">＋를 누르면 기준 3타로 시작합니다</div>
+        <div class="step-row">
+          <button type="button" class="step-btn" id="minusBtn" aria-label="점수 하나 줄이기">−</button>
+          <button type="button" class="step-btn plus" id="plusBtn" aria-label="점수 하나 늘리기">＋</button>
+        </div>
+        <div class="score-hint" id="scoreHint" role="status"></div>
+        <div class="hole-nav">
+          <button type="button" class="btn btn-ghost" id="prevBtn">◀ 이전</button>
+          <button type="button" class="btn btn-ghost" id="nextBtn">다음 ▶</button>
+        </div>
+        <div class="hole-pos" id="holePos">18홀 중 1번째</div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">📊 점수 합계</h2>
+        <div class="sum-row"><span class="sum-label">A코스 점수</span><span class="sum-val" id="sumA">0점</span></div>
+        <div class="sum-row"><span class="sum-label">B코스 점수</span><span class="sum-val" id="sumB">0점</span></div>
+        <div class="sum-row"><span class="sum-label">18홀 합계</span><span class="sum-val" id="sumTotal">0점</span></div>
+        <div class="sum-row"><span class="sum-label">기준(66타)과 비교</span><span class="sum-val" id="sumDiff">아직 없음</span></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">👥 함께 치는 분</h2>
+        <div id="allPlayers"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">🔢 이 코스 9홀 점수</h2>
+        <div id="holeOverview"></div>
+      </div>
+
+      <div class="card">
+        <button type="button" class="btn btn-danger" id="askResetBtn">점수 모두 지우기</button>
+        <div class="confirm-box" id="confirmResetBox">
+          <div class="confirm-text">모든 분의 점수를 0으로 지울까요?</div>
+          <div class="confirm-row">
+            <button type="button" class="btn btn-ghost" id="cancelResetBtn">아니오</button>
+            <button type="button" class="btn btn-danger" id="doResetBtn">네, 지울게요</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 탭 3 : 예약 ================= -->
+    <section class="tab-panel" id="tab-book">
+      <div class="card" style="text-align:center;">
+        <h2 class="card-title" style="justify-content:center; display:flex;">📞 전화 예약</h2>
+        <div style="font-size:1.7em; font-weight:900; letter-spacing:0.02em; margin:4px 0 14px; overflow-wrap:anywhere;">061-470-2795</div>
+        <a class="btn btn-primary" href="tel:0614702795">전화 걸기</a>
+        <p class="lead" style="margin:12px 0 0;">예약은 전화로만 받습니다.</p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">예약 안내</h2>
+        <ul class="info-rows">
+          <li><strong>누가 예약하나요</strong><span>영암군 밖에서 오시는 분과 21명 이상인 영암군민 단체는 전화로 미리 예약해 주세요.</span></li>
+          <li><strong>영암군민</strong><span>영암군민은 20명까지 예약 없이 이용할 수 있습니다.</span></li>
+          <li><strong>전화 받는 시간</strong><span>낮 12시부터 오후 2시까지는 받지 않습니다. (점심시간과 오후 준비 시간)</span></li>
+          <li><strong>쉬는 날</strong><span>월요일에는 전화도 받지 않습니다. (시설 보수로 현장 근무)</span></li>
+          <li><strong>요금 내는 곳</strong><span>안내소에서 실물 카드나 모바일 결제로 냅니다. 현금은 받지 않습니다.</span></li>
+          <li><strong>취소</strong><span>취소 수수료는 없습니다. 다만 군 공공 행사가 잡히면 예약이 취소될 수 있습니다.</span></li>
+        </ul>
+      </div>
+
+      <div class="card" style="border-color:var(--amber); background:var(--amber-bg);">
+        <h2 class="card-title" style="color:var(--amber);">⚠ 이 시간은 예약이 마감됩니다</h2>
+        <p class="lead-strong" style="color:var(--amber);"><span class="nb">매주 목요일·금요일</span> <span class="nb">오후 2시~4시</span></p>
+        <p class="lead" style="margin:0; color:var(--amber);">11월 1일부터 12월 31일까지 스포츠클럽 파크골프 강습이 있어 일반 예약을 받지 않습니다.</p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">📋 예약하고 오시면</h2>
+        <ul class="info-rows">
+          <li><strong>1</strong><span>전화로 날짜와 인원을 말씀해 주세요.</span></li>
+          <li><strong>2</strong><span>오시는 날 안내소에서 카드로 요금을 내고 들어가세요.</span></li>
+          <li><strong>3</strong><span>할인을 받으시려면 신분증 원본을 꼭 챙겨 오세요.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= 탭 4 : 안내 ================= -->
+    <section class="tab-panel" id="tab-info">
+      <div class="card">
+        <h2 class="card-title">🕘 언제 여나요</h2>
+        <ul class="info-rows">
+          <li><strong>겨울 (12월~2월)</strong><span>오전 9시~12시<br>오후 1시~5시</span></li>
+          <li><strong>봄·가을 (5~6월, 9~11월)</strong><span>오전 6시~12시<br>오후 2시~8시</span></li>
+          <li><strong>여름 (7~8월)</strong><span>오전 6시~12시<br>오후 3시~9시</span></li>
+          <li><strong>코스 정비 (들어갈 수 없음)</strong><span>겨울 낮 12시~1시<br>봄·가을 낮 12시~2시<br>여름 낮 12시~3시</span></li>
+          <li><strong>쉬는 날</strong><span>매주 월요일<br>법정공휴일 (일요일은 엽니다)<br>매년 3월 1일~4월 30일</span></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">💳 이용 요금</h2>
+        <p class="lead">한 번 들어가실 때 한 사람 기준입니다.</p>
+        <div class="fee-block">
+          <div class="fee-head"><span class="fee-name">어른</span><span class="fee-price">7,000원</span></div>
+          <ul class="fee-notes">
+            <li>65세 이상, 국가유공자, 장애인,<br>기초생활수급자, 다자녀가정 <span class="nb">→ 3,500원</span></li>
+            <li>영암군민 <span class="nb">→ 무료</span></li>
+          </ul>
+        </div>
+        <div class="fee-block">
+          <div class="fee-head"><span class="fee-name">군인·학생</span><span class="fee-price">5,000원</span></div>
+          <ul class="fee-notes">
+            <li>위 할인 대상이면 <span class="nb">→ 2,500원</span></li>
+            <li>영암군민 <span class="nb">→ 무료</span></li>
+          </ul>
+        </div>
+        <div class="fee-block">
+          <div class="fee-head"><span class="fee-name">어린이</span><span class="fee-price">3,000원</span></div>
+          <ul class="fee-notes">
+            <li>위 할인 대상이면 <span class="nb">→ 1,500원</span></li>
+            <li>영암군민 <span class="nb">→ 무료</span></li>
+          </ul>
+        </div>
+        <p class="lead" style="margin:12px 0 0;">할인은 신분증 같은 증빙 서류 원본을 안내소에 보여 주셔야 됩니다. 사본은 안 됩니다.</p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">📍 오시는 길</h2>
+        <ul class="info-rows">
+          <li><strong>주소</strong><span>전남광주통합특별시 영암군 영암읍 여운재로 272 (옛 장암초 터)</span></li>
+          <li><strong>주차</strong><span>무료 주차 43대</span></li>
+        </ul>
+        <div class="link-grid">
+          <a class="btn btn-ghost" href="https://map.kakao.com/?q=%EC%98%81%EC%95%94%ED%8C%8C%ED%81%AC%EA%B3%A8%ED%94%84%EC%9E%A5" target="_blank" rel="noopener">카카오맵 길찾기</a>
+          <a class="btn btn-ghost" href="https://map.naver.com/p/search/%EC%98%81%EC%95%94%ED%8C%8C%ED%81%AC%EA%B3%A8%ED%94%84%EC%9E%A5" target="_blank" rel="noopener">네이버지도 길찾기</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">🏞 시설 현황</h2>
+        <ul class="info-rows">
+          <li><strong>코스</strong><span>18홀 (A코스 9홀 · B코스 9홀)</span></li>
+          <li><strong>한 조 인원</strong><span>4명이 한 조입니다.</span></li>
+          <li><strong>장애인 코스</strong><span>A코스 9홀은 장애인도 이용할 수 있는 코스입니다.</span></li>
+          <li><strong>편의 시설</strong><span>무료 주차장, 장애인 화장실, 공공 와이파이</span></li>
+          <li><strong>운영</strong><span>영암군에서 운영합니다. (인재육성체육과)</span></li>
+          <li><strong>문의 전화</strong><span>061-470-2795</span></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">✅ 이렇게 이용해 주세요</h2>
+        <ul class="info-rows">
+          <li><strong>요금</strong><span>카드(실물)나 모바일 간편결제만 됩니다. 현금은 받지 않습니다.</span></li>
+          <li><strong>할인</strong><span>신분증 같은 증빙 서류 원본을 안내소에 보여 주세요.</span></li>
+          <li><strong>정비 시간</strong><span>낮 정비 시간에는 코스에 들어갈 수 없습니다.</span></li>
+          <li><strong>비 오는 날</strong><span>비가 많이 오면 임시로 쉽니다. 출발 전에 전화로 확인해 주세요.</span></li>
+          <li><strong>안전</strong><span>앞 팀과 거리를 두고, 다른 분이 공을 칠 때는 가까이 가지 마세요.</span></li>
+          <li><strong>응급</strong><span>다치셨으면 119에 먼저 전화하세요.</span></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">❓ 자주 묻는 질문</h2>
+
+        <details class="faq">
+          <summary>처음 가도 되나요?</summary>
+          <p class="faq-a">네. 영암군민은 예약 없이 오셔도 됩니다. 영암군 밖에서 오시면 061-470-2795로 먼저 전화해 주세요.</p>
+        </details>
+
+        <details class="faq">
+          <summary>몇 명이 한 조인가요?</summary>
+          <p class="faq-a">4명이 한 조입니다.</p>
+        </details>
+
+        <details class="faq">
+          <summary>주차할 곳이 있나요?</summary>
+          <p class="faq-a">네. 무료 주차장이 43대 있습니다.</p>
+        </details>
+
+        <details class="faq">
+          <summary>화장실이 있나요?</summary>
+          <p class="faq-a">네. 장애인 화장실도 있습니다.</p>
+        </details>
+
+        <details class="faq">
+          <summary>비가 오면 쉬나요?</summary>
+          <p class="faq-a">비가 많이 오면 임시로 쉽니다. 2026년 12월 10일(목)에도 비 때문에 종일 쉬었습니다. 나오시기 전에 전화로 확인해 주세요.</p>
+        </details>
+
+        <details class="faq">
+          <summary>휠체어로도 칠 수 있나요?</summary>
+          <p class="faq-a">네. A코스 9홀이 장애인도 이용할 수 있는 코스입니다.</p>
+        </details>
+
+        <details class="faq">
+          <summary>돈은 어떻게 내나요?</summary>
+          <p class="faq-a">안내소에서 실물 카드나 모바일 간편결제로 냅니다. 현금은 받지 않습니다. 영암군민은 신분증 원본을 보여 주시면 무료입니다.</p>
+        </details>
+
+        <details class="faq">
+          <summary>언제 쉬나요?</summary>
+          <p class="faq-a">매주 월요일, 법정공휴일(일요일은 엽니다), 매년 3월 1일부터 4월 30일까지 쉽니다.</p>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">⚙ 화면 설정</h2>
+        <div class="switch-row">
+          <span style="font-size:1em; font-weight:800;">글씨 크게 보기</span>
+          <button type="button" class="btn btn-ghost" id="fontBtn2" aria-pressed="false">글씨 크게</button>
+        </div>
+        <p class="lead" style="margin:12px 0 0;">글씨가 잘 안 보이시면 눌러 주세요. 다음에 열어도 그대로 큽니다.</p>
+      </div>
+    </section>
+
+    <!-- ================= 등록 화면 (탭에는 없음, 공지에서 열림) ================= -->
+    <section class="tab-panel" id="tab-join">
+      <div class="card">
+        <button type="button" class="btn btn-ghost js-back" style="margin-bottom:14px;">← 처음 화면으로</button>
+        <h2 class="card-title">📲 10초 등록</h2>
+        <p class="lead">이름은 이 휴대폰의 브라우저에만 저장됩니다. 휴대폰 번호는 안 적어도 됩니다. 이 등록은 시설 이용 예약이 아닙니다.</p>
+
+        <div class="form-error" id="joinError" role="alert"></div>
+
+        <div class="form-group">
+          <label class="field-label" for="joinName">성함</label>
+          <input class="field" type="text" id="joinName" maxlength="12" placeholder="예: 김철수" autocomplete="name">
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="joinPhone">휴대폰 번호 (안 적어도 됩니다)</label>
+          <input class="field" type="tel" id="joinPhone" maxlength="13" placeholder="010-1234-5678" inputmode="numeric" autocomplete="tel">
+          <div class="form-note">숫자만 누르면 하이픈(-)이 저절로 들어갑니다.</div>
+        </div>
+
+        <div class="form-group">
+          <span class="field-label">어디에 사시나요?</span>
+          <div class="radio-row">
+            <button type="button" class="radio-btn selected" data-region="영암군민">영암군민<br>(무료)</button>
+            <button type="button" class="radio-btn" data-region="관외">다른 지역</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="saveJoinBtn">등록하기</button>
+
+        <div class="done-box" id="joinDone">
+          <div class="done-title">등록이 끝났습니다</div>
+          <div class="done-text" id="joinDoneText"></div>
+          <button type="button" class="btn btn-primary" id="joinGoBtn">공지·점수표로 가기</button>
+        </div>
+
+        <button type="button" class="btn btn-ghost js-back" id="joinBackBtn" style="margin-top:14px;">← 처음 화면으로</button>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav" aria-label="메뉴">
+    <button type="button" class="nav-btn active" data-tab="notice">
+      <span class="icon" aria-hidden="true">📢</span><span class="label">공지</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="score">
+      <span class="icon" aria-hidden="true">📝</span><span class="label">점수표</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="book">
+      <span class="icon" aria-hidden="true">📞</span><span class="label">예약</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="info">
+      <span class="icon" aria-hidden="true">ℹ️</span><span class="label">안내</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================================
+     PG_CORE_START — 계산 부분(화면을 건드리지 않음). 자동 테스트가 이 구역을 실행합니다.
+     ========================================================================= */
+  var PG = (function () {
+    var PARS = { A: [3, 4, 3, 4, 3, 4, 3, 4, 5], B: [3, 4, 3, 4, 3, 4, 3, 4, 5] };
+    var MAX_SCORE = 15, HOLES = 9, PLAYERS = 4, TOTAL_HOLES = 18;
+    var DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+    function digits(s) { return String(s == null ? '' : s).replace(/[^0-9]/g, ''); }
+
+    /* 01012345678 → 010-1234-5678 */
+    function formatPhone(raw) {
+      var d = digits(raw).slice(0, 11);
+      if (d.length < 4) return d;
+      if (d.length < 8) return d.slice(0, 3) + '-' + d.slice(3);
+      return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+    }
+
+    function clampScore(v) {
+      var n = parseInt(v, 10);
+      if (!isFinite(n) || n < 0) return 0;
+      return n > MAX_SCORE ? MAX_SCORE : n;
+    }
+
+    /* 0타 아래로 내려가지 않고, 한 홀 15타를 넘지 않음. 0에서 ＋를 누르면 그 홀 기준타로 시작 */
+    function stepScore(cur, par, delta) {
+      var c = clampScore(cur), p = clampScore(par);
+      if (delta > 0) {
+        if (c === 0) return p > 0 ? p : 1;
+        return c >= MAX_SCORE ? MAX_SCORE : c + 1;
+      }
+      return c <= 0 ? 0 : c - 1;
+    }
+
+    function courseOf(index) { return index < HOLES ? 'A' : 'B'; }
+    function holeOf(index) { return index % HOLES; }
+    function clampIndex(i) {
+      var n = parseInt(i, 10);
+      if (!isFinite(n) || n < 0) return 0;
+      return n > TOTAL_HOLES - 1 ? TOTAL_HOLES - 1 : n;
+    }
+    function prevIndex(i) { return clampIndex(clampIndex(i) - 1); }
+    function nextIndex(i) { return clampIndex(clampIndex(i) + 1); }
+    function parOf(index) { return PARS[courseOf(index)][holeOf(index)]; }
+
+    function sumArray(arr) {
+      var s = 0;
+      for (var i = 0; i < HOLES; i++) s += clampScore(arr && arr[i]);
+      return s;
+    }
+    function totalPar() { return sumArray(PARS.A) + sumArray(PARS.B); }
+    function sum18(arr) {
+      var s = 0;
+      for (var i = 0; i < TOTAL_HOLES; i++) s += clampScore(arr && arr[i]);
+      return s;
+    }
+    function diffOf(arr) {
+      var d = 0, played = 0;
+      for (var i = 0; i < TOTAL_HOLES; i++) {
+        var s = clampScore(arr && arr[i]);
+        if (s > 0) { d += s - parOf(i); played++; }
+      }
+      return { strokes: d, played: played, text: diffText(d, played) };
+    }
+    function diffText(d, played) {
+      if (!played) return '아직 없음';
+      if (d === 0) return '기준과 같음';
+      return d > 0 ? d + '타 많음' : (-d) + '타 적음';
+    }
+    function holePhrase(d) {
+      if (d === 0) return '기준과 같아요';
+      return d > 0 ? '기준보다 ' + d + '타 많아요' : '기준보다 ' + (-d) + '타 적어요';
+    }
+
+    function windowsFor(month) {
+      if (month === 12 || month === 1 || month === 2) return { open1: 540, close1: 720, open2: 780, close2: 1020 };
+      if (month === 7 || month === 8) return { open1: 360, close1: 720, open2: 900, close2: 1260 };
+      return { open1: 360, close1: 720, open2: 840, close2: 1200 };
+    }
+    function fmt(m) {
+      var h = Math.floor(m / 60), mm = m % 60;
+      return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm;
+    }
+
+    /* 오늘 운영 상태: 정기휴장(3~4월) → 월요일 → 개장 전 → 오전 → 정비 → 오후 → 종료 */
+    function statusAt(month, dow, mins) {
+      var w = windowsFor(month);
+      if (month === 3 || month === 4) {
+        return { key: 'season', cls: 'closed', main: '지금은 정기 휴장 기간입니다', desc: '매년 3월 1일부터 4월 30일까지는 잔디를 보호합니다.' };
+      }
+      if (dow === 1) {
+        return { key: 'monday', cls: 'closed', main: '오늘은 쉽니다 (월요일)', desc: '매주 월요일은 시설 정비로 쉽니다. 전화도 받지 않습니다.' };
+      }
+      if (mins < w.open1) {
+        return { key: 'before', cls: 'closed', main: '아직 문을 열기 전입니다', desc: '오늘 오전 ' + fmt(w.open1) + '부터 들어가실 수 있습니다.' };
+      }
+      if (mins < w.close1) {
+        return { key: 'open1', cls: 'open', main: '지금 문을 열었습니다 (오전)', desc: fmt(w.open1) + '~' + fmt(w.close1) + ' 이용 · ' + fmt(w.close1) + '부터 코스 정비' };
+      }
+      if (mins < w.open2) {
+        return { key: 'break', cls: 'break', main: '지금은 코스 정비 시간입니다', desc: '오후에는 ' + fmt(w.open2) + '부터 들어가실 수 있습니다.' };
+      }
+      if (mins < w.close2) {
+        return { key: 'open2', cls: 'open', main: '지금 문을 열었습니다 (오후)', desc: fmt(w.open2) + '~' + fmt(w.close2) + ' 이용하실 수 있습니다.' };
+      }
+      return {
+        key: 'after',
+        cls: 'closed',
+        main: '오늘은 문을 닫았습니다',
+        desc: (dow === 0 ? '모레(화요일)' : '내일') + ' 오전 ' + fmt(w.open1) + '부터 여는 날입니다.'
+      };
+    }
+
+    function statusFor(now) {
+      return statusAt(now.getMonth() + 1, now.getDay(), now.getHours() * 60 + now.getMinutes());
+    }
+    function dateLabel(now) {
+      return (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + DAYS[now.getDay()] + '요일';
+    }
+
+    return {
+      PARS: PARS, MAX_SCORE: MAX_SCORE, HOLES: HOLES, PLAYERS: PLAYERS, TOTAL_HOLES: TOTAL_HOLES, DAYS: DAYS,
+      formatPhone: formatPhone, clampScore: clampScore, stepScore: stepScore,
+      courseOf: courseOf, holeOf: holeOf, clampIndex: clampIndex, prevIndex: prevIndex, nextIndex: nextIndex,
+      parOf: parOf, sumArray: sumArray, sum18: sum18, totalPar: totalPar, diffOf: diffOf, diffText: diffText,
+      holePhrase: holePhrase, windowsFor: windowsFor, fmt: fmt,
+      statusAt: statusAt, statusFor: statusFor, dateLabel: dateLabel
+    };
+  })();
+  /* PG_CORE_END */
+
+  /* =========================================================================
+     저장소: 시크릿 모드·저장 제한에서도 멈추지 않도록 모두 try/catch
+     ========================================================================= */
+  var memStore = {};
+
+  function sGet(key) {
+    try {
+      var v = window.localStorage.getItem(key);
+      if (v !== null && v !== undefined) return v;
+    } catch (e) { /* 저장소를 못 쓰면 메모리 값 사용 */ }
+    return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : null;
+  }
+
+  function sSet(key, value) {
+    var v = String(value);
+    memStore[key] = v;
+    try { window.localStorage.setItem(key, v); } catch (e) { /* 무시하고 계속 */ }
+  }
+
+  function sDel(key) {
+    delete memStore[key];
+    try { window.localStorage.removeItem(key); } catch (e) { /* 무시하고 계속 */ }
+  }
+
+  function $(id) { return document.getElementById(id); }
+
+  function clear(node) {
+    if (!node) return;
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  /* '오후 1시~5시' 처럼 ~ 앞뒤가 갈라지지 않게 보이지 않는 연결 문자를 넣는다 */
+  function keepTilde(text) {
+    return String(text == null ? '' : text)
+      .replace(/~/g, '\u2060~\u2060')
+      .replace(/·/g, '\u2060·');
+  }
+
+  function setText(node, text) {
+    if (node) node.textContent = keepTilde(text);
+  }
+
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined && text !== null) node.textContent = keepTilde(text);
+    return node;
+  }
+
+  function readJson(id, fallback) {
+    var node = $(id);
+    if (!node) return fallback;
+    try {
+      var parsed = JSON.parse(node.textContent);
+      return parsed === null || parsed === undefined ? fallback : parsed;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function fmtDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    if (!m) return String(iso || '');
+    return Number(m[2]) + '월 ' + Number(m[3]) + '일';
+  }
+
+  /* =========================================================================
+     글씨 크기
+     ========================================================================= */
+  function applyFont(isLarge) {
+    var root = document.documentElement;
+    if (isLarge) root.classList.add('large-text');
+    else root.classList.remove('large-text');
+    [ $('fontBtn'), $('fontBtn2') ].forEach(function (b) {
+      if (!b) return;
+      b.setAttribute('aria-pressed', isLarge ? 'true' : 'false');
+      b.textContent = isLarge ? '보통 크기' : '글씨 크게';
+    });
+  }
+
+  function toggleFont() {
+    var next = !document.documentElement.classList.contains('large-text');
+    applyFont(next);
+    sSet('pg_large_text', next ? '1' : '0');
+  }
+
+  /* =========================================================================
+     오늘 운영 상태
+     ========================================================================= */
+  function renderStatus() {
+    var now = new Date();
+    var st = PG.statusFor(now);
+    var box = $('statusBox');
+    if (!box) return;
+    box.className = 'status ' + st.cls;
+    setText($('statusDate'), '오늘 ' + PG.dateLabel(now));
+    setText($('statusMain'), st.main);
+    setText($('statusDesc'), st.desc);
+  }
+
+  /* =========================================================================
+     공지사항
+     ========================================================================= */
+  var notices = readJson('noticeData', []);
+
+  function renderNotices() {
+    var list = Array.isArray(notices) ? notices : [];
+    var main = list[0];
+    if (!main) {
+      $('noticeTitle').textContent = '등록된 공지가 없습니다';
+      $('noticeBody').textContent = '';
+      $('moreBtn').hidden = true;
+      return;
+    }
+    $('noticeTag').textContent = main.tag || '공지';
+    $('noticeTag').className = main.warn ? 'tag tag-warn' : 'tag';
+    setText($('noticeDate'), fmtDate(main.date));
+    setText($('noticeTitle'), main.title || '');
+    setText($('noticeBody'), main.body || '');
+
+    var rest = list.slice(1);
+    var wrap = $('noticeList');
+    clear(wrap);
+    rest.forEach(function (n) {
+      var item = el('article', 'notice-item');
+      var meta = el('div', 'notice-meta');
+      meta.appendChild(el('span', n.warn ? 'tag tag-warn' : 'tag', n.tag || '공지'));
+      meta.appendChild(el('span', 'notice-date', fmtDate(n.date)));
+      item.appendChild(meta);
+      item.appendChild(el('h3', 'notice-title', n.title || ''));
+      item.appendChild(el('p', 'notice-body', n.body || ''));
+      wrap.appendChild(item);
+    });
+
+    var moreBtn = $('moreBtn');
+    if (!rest.length) {
+      moreBtn.hidden = true;
+      wrap.hidden = true;
+    } else {
+      moreBtn.hidden = false;
+      moreBtn.textContent = '공지 더 보기 (' + rest.length + '건)';
+      moreBtn.setAttribute('aria-expanded', 'false');
+      wrap.hidden = true;
+    }
+  }
+
+  function toggleNotices() {
+    var wrap = $('noticeList');
+    var btn = $('moreBtn');
+    var open = wrap.hidden;
+    wrap.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    var count = wrap.children.length;
+    btn.textContent = open ? '공지 접기' : '공지 더 보기 (' + count + '건)';
+  }
+
+  /* =========================================================================
+     오늘 날씨
+     ========================================================================= */
+  function renderWeather() {
+    var w = readJson('weatherData', null);
+    if (!w) return;
+    if (w.icon) $('wxIcon').textContent = w.icon;
+    if (w.temp) setText($('wxTemp'), w.temp);
+    if (w.condition) setText($('wxCond'), w.condition);
+    if (w.rain) setText($('wxRain'), w.rain);
+    if (w.wind) setText($('wxWind'), w.wind);
+    $('wxWhen').textContent = (w.day || fmtDate(w.date)) + ' 기준';
+  }
+
+  /* =========================================================================
+     회원(간편 등록)
+     ========================================================================= */
+  var selectedRegion = '영암군민';
+
+  function memberName() { return String(sGet('pg_member_name') || '').trim(); }
+  function memberPhone() { return String(sGet('pg_member_phone') || '').trim(); }
+  function memberRegion() { return String(sGet('pg_member_region') || '영암군민'); }
+
+  function renderMember() {
+    var name = memberName();
+    var prompt = $('joinPrompt');
+    var card = $('memberCard');
+    if (name) {
+      prompt.hidden = true;
+      card.hidden = false;
+      $('memberWelcome').textContent = name + '님, 어서 오세요';
+      $('memberDetail').textContent = memberRegion() + (memberPhone() ? ' · ' + memberPhone() : '');
+    } else {
+      prompt.hidden = false;
+      card.hidden = true;
+    }
+    var jn = $('joinName');
+    var jp = $('joinPhone');
+    if (jn && document.activeElement !== jn) jn.value = name;
+    if (jp && document.activeElement !== jp) jp.value = memberPhone();
+    selectedRegion = memberRegion();
+    var btns = document.querySelectorAll('.radio-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute('data-region') === selectedRegion;
+      btns[i].classList.toggle('selected', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function showJoinError(msg) {
+    var box = $('joinError');
+    box.textContent = msg;
+    box.classList.add('show');
+  }
+
+  function hideJoinError() {
+    var box = $('joinError');
+    box.textContent = '';
+    box.classList.remove('show');
+  }
+
+  function saveMember() {
+    var nameInput = $('joinName');
+    var phoneInput = $('joinPhone');
+    var name = String(nameInput.value || '').trim();
+    var phoneRaw = String(phoneInput.value || '');
+    var phone = PG.formatPhone(phoneRaw);
+    var phoneDigits = phoneRaw.replace(/[^0-9]/g, '');
+
+    if (!name) {
+      showJoinError('성함을 먼저 적어 주세요.');
+      nameInput.focus();
+      return;
+    }
+    if (phoneDigits.length > 0 && phoneDigits.length < 10) {
+      showJoinError('휴대폰 번호를 끝까지 적어 주세요. (예: 010-1234-5678)');
+      phoneInput.focus();
+      return;
+    }
+
+    hideJoinError();
+    sSet('pg_member_name', name);
+    sSet('pg_member_phone', phone);
+    sSet('pg_member_region', selectedRegion);
+
+    if (!String(sGet('pg_name_0') || '').trim()) sSet('pg_name_0', name);
+
+    phoneInput.value = phone;
+    renderMember();
+    renderPlayerNameInput();
+    renderScore();
+
+    $('joinDoneText').textContent = name + '님, 이제 점수표에서 이름을 누르고 바로 점수를 적으실 수 있습니다.';
+    $('joinDone').classList.add('show');
+    if ($('joinDone').scrollIntoView) {
+      try { $('joinDone').scrollIntoView({ block: 'center' }); } catch (e) { /* 무시 */ }
+    }
+  }
+
+  /* =========================================================================
+     점수표
+     ========================================================================= */
+  var state = { player: 0, index: 0 };
+
+  function nameKey(p) { return 'pg_name_' + p; }
+  function scoreKey(p, index) { return 'pg_score_' + p + '_' + PG.courseOf(index) + '_' + PG.holeOf(index); }
+
+  function readName(p) {
+    var v = String(sGet(nameKey(p)) || '').trim();
+    return v ? v : ((p + 1) + '번');
+  }
+  function readScore(p, index) { return PG.clampScore(sGet(scoreKey(p, index))); }
+  function writeScore(p, index, v) { sSet(scoreKey(p, index), PG.clampScore(v)); }
+  function readAll(p) {
+    var out = [];
+    for (var i = 0; i < PG.TOTAL_HOLES; i++) out.push(readScore(p, i));
+    return out;
+  }
+
+  function initPlayerTabs() {
+    var wrap = $('playerTabs');
+    for (var i = 0; i < PG.PLAYERS; i++) {
+      (function (idx) {
+        var button = el('button', 'player-tab');
+        button.type = 'button';
+        button.addEventListener('click', function () {
+          state.player = idx;
+          renderPlayerNameInput();
+          setHint('');
+          renderScore();
+        });
+        wrap.appendChild(button);
+      })(i);
+    }
+  }
+
+  function renderPlayerTabs() {
+    var buttons = $('playerTabs').children;
+    for (var i = 0; i < buttons.length; i++) {
+      var button = buttons[i];
+      var name = readName(i);
+      var selected = i === state.player;
+      button.textContent = name;
+      button.title = name;
+      button.classList.toggle('active', selected);
+      button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    }
+  }
+
+  function renderPlayerNameInput() {
+    $('playerNameNumber').textContent = (state.player + 1) + '번 선수';
+    $('playerNameInput').value = String(sGet(nameKey(state.player)) || '');
+  }
+
+  function setHint(msg) { $('scoreHint').textContent = msg || ''; }
+
+  function renderHole() {
+    var i = state.index;
+    var course = PG.courseOf(i);
+    var hole = PG.holeOf(i);
+    var par = PG.parOf(i);
+    var score = readScore(state.player, i);
+
+    $('holeName').textContent = course + '코스 ' + (hole + 1) + '홀';
+    setText($('holePar'), '이 홀 기준 ' + par + '타');
+    $('bigScore').textContent = score > 0 ? score + '점' : '—';
+    setText($('scoreHelp'), score > 0 ? PG.holePhrase(score - par) : '＋를 누르면 기준 ' + par + '타로 시작합니다');
+    setText($('holePos'), PG.TOTAL_HOLES + '홀 중 ' + (i + 1) + '번째');
+
+    var prev = $('prevBtn');
+    var next = $('nextBtn');
+    prev.disabled = (i === 0);
+    next.disabled = (i === PG.TOTAL_HOLES - 1);
+
+    var btns = document.querySelectorAll('.course-btn');
+    for (var k = 0; k < btns.length; k++) {
+      btns[k].classList.toggle('active', btns[k].getAttribute('data-course') === course);
+    }
+  }
+
+  function renderSummary() {
+    var all = readAll(state.player);
+    var a = PG.sumArray(all.slice(0, PG.HOLES));
+    var b = PG.sumArray(all.slice(PG.HOLES));
+    var d = PG.diffOf(all);
+    $('sumA').textContent = a + '점';
+    $('sumB').textContent = b + '점';
+    $('sumTotal').textContent = (a + b) + '점';
+    setText($('sumDiff'), d.text);
+  }
+
+  function renderAllPlayers() {
+    var wrap = $('allPlayers');
+    clear(wrap);
+    for (var p = 0; p < PG.PLAYERS; p++) {
+      var all = readAll(p);
+      var a = PG.sumArray(all.slice(0, PG.HOLES));
+      var b = PG.sumArray(all.slice(PG.HOLES));
+      var row = el('div', 'ap-row');
+      row.appendChild(el('span', 'ap-name', readName(p)));
+      row.appendChild(el('span', 'ap-nums', 'A코스 ' + a + '점 · B코스 ' + b + '점 · 합계 ' + (a + b) + '점'));
+      wrap.appendChild(row);
+    }
+  }
+
+  function renderOverview() {
+    var wrap = $('holeOverview');
+    clear(wrap);
+    var course = PG.courseOf(state.index);
+    var start = course === 'A' ? 0 : PG.HOLES;
+    for (var h = 0; h < PG.HOLES; h++) {
+      var i = start + h;
+      var score = readScore(state.player, i);
+      var row = el('div', 'hole-list-row');
+      var left = el('span', 'hl-left');
+      left.appendChild(document.createTextNode((h + 1) + '홀 '));
+      var small = el('small', '', '기준 ' + PG.parOf(i) + '타');
+      left.appendChild(small);
+      row.appendChild(left);
+      row.appendChild(el('span', 'hl-right', score > 0 ? score + '점' : '—'));
+      wrap.appendChild(row);
+    }
+  }
+
+  function renderScore() {
+    renderPlayerTabs();
+    renderHole();
+    renderSummary();
+    renderAllPlayers();
+    renderOverview();
+  }
+
+  function step(delta) {
+    var i = state.index;
+    var course = PG.courseOf(i);
+    var hole = PG.holeOf(i);
+    var par = PG.parOf(i);
+    var cur = readScore(state.player, i);
+    var next = PG.stepScore(cur, par, delta);
+    var key = scoreKey(state.player, i);
+
+    if (delta > 0 && cur >= PG.MAX_SCORE) {
+      setHint('한 홀은 15점까지만 적을 수 있어요.');
+      return;
+    }
+    if (delta < 0 && cur <= 0) {
+      setHint('0점 아래로는 내려가지 않아요.');
+      return;
+    }
+    setHint('');
+    writeScore(state.player, i, next);
+    /* 기존 값이 있던 자리에는 그대로 덮어쓰기 위해 키를 다시 쓴다 */
+    sSet(key, String(PG.clampScore(next)));
+    renderScore();
+  }
+
+  function moveHole(delta) {
+    var before = state.index;
+    state.index = delta > 0 ? PG.nextIndex(before) : PG.prevIndex(before);
+    if (state.index === before) {
+      setHint(delta > 0 ? '마지막 홀입니다.' : '첫 홀입니다.');
+      return;
+    }
+    setHint('');
+    renderScore();
+    var card = $('holeName');
+    if (card && card.scrollIntoView) {
+      try { card.scrollIntoView({ block: 'center' }); } catch (e) { /* 무시 */ }
+    }
+  }
+
+  function resetScores() {
+    for (var p = 0; p < PG.PLAYERS; p++) {
+      for (var c = 0; c < 2; c++) {
+        for (var h = 0; h < PG.HOLES; h++) {
+          sDel('pg_score_' + p + '_' + (c === 0 ? 'A' : 'B') + '_' + h);
+        }
+      }
+    }
+    $('confirmResetBox').classList.remove('show');
+    setHint('');
+    renderScore();
+  }
+
+  /* =========================================================================
+     탭
+     ========================================================================= */
+  var NAV_OF = { notice: 'notice', score: 'score', book: 'book', info: 'info', join: 'notice' };
+
+  function switchTab(name) {
+    var navBtns = document.querySelectorAll('.nav-btn');
+    for (var i = 0; i < navBtns.length; i++) {
+      navBtns[i].classList.toggle('active', navBtns[i].getAttribute('data-tab') === NAV_OF[name]);
+      navBtns[i].setAttribute('aria-current', navBtns[i].getAttribute('data-tab') === NAV_OF[name] ? 'page' : 'false');
+    }
+    var panels = document.querySelectorAll('.tab-panel');
+    for (var j = 0; j < panels.length; j++) {
+      panels[j].classList.toggle('active', panels[j].id === 'tab-' + name);
+    }
+    try { window.scrollTo(0, 0); } catch (e) { /* 무시 */ }
+  }
+
+  /* =========================================================================
+     연결
+     ========================================================================= */
+  function on(id, type, handler) {
+    var node = $(id);
+    if (node) node.addEventListener(type, handler);
+  }
+
+  function init() {
+    applyFont(sGet('pg_large_text') === '1');
+    renderStatus();
+    renderNotices();
+    renderWeather();
+    renderMember();
+    initPlayerTabs();
+    renderPlayerNameInput();
+    renderScore();
+
+    on('fontBtn', 'click', toggleFont);
+    on('fontBtn2', 'click', toggleFont);
+    on('moreBtn', 'click', toggleNotices);
+    on('goJoinBtn', 'click', function () { hideJoinError(); $('joinDone').classList.remove('show'); switchTab('join'); });
+    on('editMemberBtn', 'click', function () { hideJoinError(); $('joinDone').classList.remove('show'); switchTab('join'); });
+    var backBtns = document.querySelectorAll('.js-back');
+    for (var b = 0; b < backBtns.length; b++) {
+      (function (btn) {
+        btn.addEventListener('click', function () { hideJoinError(); switchTab('notice'); });
+      })(backBtns[b]);
+    }
+    on('joinGoBtn', 'click', function () { switchTab('notice'); });
+    on('saveJoinBtn', 'click', saveMember);
+    on('goScoreBtn', 'click', function (ev) { if (ev) ev.preventDefault(); switchTab('score'); });
+
+    var jp = $('joinPhone');
+    if (jp) {
+      jp.addEventListener('input', function () {
+        var formatted = PG.formatPhone(jp.value);
+        if (jp.value !== formatted) jp.value = formatted;
+        hideJoinError();
+      });
+    }
+    var jn = $('joinName');
+    if (jn) jn.addEventListener('input', hideJoinError);
+
+    var radioBtns = document.querySelectorAll('.radio-btn');
+    for (var i = 0; i < radioBtns.length; i++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          selectedRegion = btn.getAttribute('data-region') || '영암군민';
+          for (var k = 0; k < radioBtns.length; k++) {
+            var on = radioBtns[k] === btn;
+            radioBtns[k].classList.toggle('selected', on);
+            radioBtns[k].setAttribute('aria-pressed', on ? 'true' : 'false');
+          }
+        });
+      })(radioBtns[i]);
+    }
+
+    var navBtns = document.querySelectorAll('.nav-btn');
+    for (var n = 0; n < navBtns.length; n++) {
+      (function (btn) {
+        btn.addEventListener('click', function () { switchTab(btn.getAttribute('data-tab')); });
+      })(navBtns[n]);
+    }
+
+    var courseBtns = document.querySelectorAll('.course-btn');
+    for (var c = 0; c < courseBtns.length; c++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          state.index = btn.getAttribute('data-course') === 'B' ? PG.HOLES : 0;
+          setHint('');
+          renderScore();
+        });
+      })(courseBtns[c]);
+    }
+
+    on('minusBtn', 'click', function () { step(-1); });
+    on('plusBtn', 'click', function () { step(1); });
+    on('prevBtn', 'click', function () { moveHole(-1); });
+    on('nextBtn', 'click', function () { moveHole(1); });
+
+    on('playerNameInput', 'input', function () {
+      sSet(nameKey(state.player), this.value.trim());
+      renderPlayerTabs();
+      renderAllPlayers();
+    });
+
+    on('askResetBtn', 'click', function () { $('confirmResetBox').classList.add('show'); });
+    on('cancelResetBtn', 'click', function () { $('confirmResetBox').classList.remove('show'); });
+    on('doResetBtn', 'click', resetScores);
+
+    if (typeof setInterval === 'function') {
+      setInterval(function () {
+        try { renderStatus(); } catch (e) { /* 무시 */ }
+      }, 60000);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
