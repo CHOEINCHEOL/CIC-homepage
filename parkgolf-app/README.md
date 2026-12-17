@@ -37,7 +37,7 @@ npx expo start
 연결하지 않으면 지금처럼 '기기 안 모드'로 작동함.
 
 1. https://supabase.com 에서 새 프로젝트를 만듦 (지역: Northeast Asia (Seoul) 권장)
-2. 대시보드 **SQL Editor**에 `supabase/migrations/20261217000000_parkgolf_init.sql` 내용을 통째로 붙여 넣고 실행
+2. 대시보드 **SQL Editor**에 `supabase/migrations/20261217000000_parkgolf_init.sql` 내용을 통째로 붙여 넣고 실행 (여러 번 실행해도 안전함. 결과표에 정상 4줄이 보이면 완료)
 3. **Authentication > Sign In / Providers**에서
    - Email 로그인 켜기 (관리자용)
    - **Anonymous sign-ins 켜기** (이용자가 회원가입 없이 예약하도록)
@@ -46,9 +46,10 @@ npx expo start
    insert into public.admins (user_id) select id from auth.users where email = '관리자 이메일';
    ```
 5. 프로젝트 폴더에서 `.env.example`을 `.env`로 복사하고 값 입력
-   - `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_KEY`(Project Settings > API Keys의 **publishable** 키)
+   - `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_KEY`(Project Settings > API Keys의 **publishable** 키, 또는 Legacy 탭의 **anon public** 키)
    - `EXPO_PUBLIC_ADMIN_EMAIL`(4번 이메일. 넣으면 앱에서 **암호만** 입력)
    - service_role / secret 키는 절대 넣지 말 것
+   - `npm run check-server`로 점검 → "모두 정상입니다."가 나오면 연결 성공 (데이터는 바뀌지 않음. 시험용 익명 이용자 1명만 생김)
 6. `npx expo start`로 다시 실행 → 관리자 메뉴 위에 "서버 연결됨"이 보이면 완료
 7. 관리자 메뉴에서 한 번 **저장하고 게시하기**를 누르면 기본 안내 내용이 서버에 올라감
 
