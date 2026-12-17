@@ -1,0 +1,7 @@
+node_modules/
+.env*
+park-data.json*
+.expo/
+dist/
+page.js
+.vercel/
