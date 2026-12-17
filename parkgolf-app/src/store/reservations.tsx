@@ -1,6 +1,6 @@
 import { createContext, use, useState, type ReactNode } from 'react';
 
-import { bookedByOthers } from '@/data/park';
+import { blockedReason, bookedByOthers, closedReason, teeTimes } from '@/data/park';
 import { useParkContent } from '@/store/park-content';
 
 export type Reservation = {
@@ -45,6 +45,11 @@ export function ReservationProvider({ children }: { children: ReactNode }) {
     if (input.players < 1 || input.players > facility.maxPerSlot) {
       return `인원은 1~${facility.maxPerSlot}명까지 선택할 수 있습니다.`;
     }
+    const closed = closedReason(facility, input.date);
+    if (closed) return `휴장일입니다. (${closed})`;
+    if (!teeTimes(facility, input.date).includes(input.time)) return '운영시간이 아닙니다.';
+    const blocked = blockedReason(facility, input.date, input.time);
+    if (blocked) return `이 시간은 일반 예약이 마감되었습니다. (${blocked})`;
     if (reservations.some((r) => r.date === input.date)) {
       return '같은 날짜에는 1건만 예약할 수 있습니다. (예시 규칙)';
     }

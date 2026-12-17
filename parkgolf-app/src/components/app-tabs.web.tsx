@@ -23,14 +23,14 @@ export default function AppTabs() {
           <TabTrigger name="home" href="/" asChild>
             <TabButton>홈</TabButton>
           </TabTrigger>
+          <TabTrigger name="score" href="/score" asChild>
+            <TabButton>점수표</TabButton>
+          </TabTrigger>
           <TabTrigger name="reserve" href="/reserve" asChild>
             <TabButton>예약</TabButton>
           </TabTrigger>
-          <TabTrigger name="courses" href="/courses" asChild>
-            <TabButton>코스</TabButton>
-          </TabTrigger>
-          <TabTrigger name="my" href="/my" asChild>
-            <TabButton>내 예약</TabButton>
+          <TabTrigger name="info" href="/info" asChild>
+            <TabButton>안내</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>

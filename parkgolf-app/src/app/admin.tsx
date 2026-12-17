@@ -7,6 +7,7 @@ import {
   CoursesEditor,
   FacilityEditor,
   FeesEditor,
+  HoursEditor,
   NoticesEditor,
   PinEditor,
 } from '@/components/admin/sections';
@@ -21,6 +22,7 @@ import { useParkContent } from '@/store/park-content';
 
 const TABS = [
   { key: 'facility', label: '기본정보' },
+  { key: 'hours', label: '운영시간·휴장' },
   { key: 'fees', label: '요금' },
   { key: 'notices', label: '공지' },
   { key: 'courses', label: '코스' },
@@ -114,6 +116,7 @@ function AdminEditor() {
       </View>
 
       {tab === 'facility' && <FacilityEditor draft={draft} update={update} />}
+      {tab === 'hours' && <HoursEditor draft={draft} update={update} />}
       {tab === 'fees' && <FeesEditor draft={draft} update={update} />}
       {tab === 'notices' && <NoticesEditor draft={draft} update={update} />}
       {tab === 'courses' && <CoursesEditor draft={draft} update={update} />}

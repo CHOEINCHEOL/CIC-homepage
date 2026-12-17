@@ -6,6 +6,8 @@ import { useColorScheme } from 'react-native';
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { ParkContentProvider } from '@/store/park-content';
 import { ReservationProvider } from '@/store/reservations';
+import { ScoreCardProvider } from '@/store/score-card';
+import { UiSettingsProvider } from '@/store/ui-settings';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -16,15 +18,19 @@ export default function RootLayout() {
   const colorScheme = useColorScheme();
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <ParkContentProvider>
-        <ReservationProvider>
-          <AnimatedSplashOverlay />
-          <Stack>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="admin" options={{ title: '관리자 메뉴', headerBackTitle: '홈' }} />
-          </Stack>
-        </ReservationProvider>
-      </ParkContentProvider>
+      <UiSettingsProvider>
+        <ParkContentProvider>
+          <ReservationProvider>
+            <ScoreCardProvider>
+              <AnimatedSplashOverlay />
+              <Stack>
+                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                <Stack.Screen name="admin" options={{ title: '관리자 메뉴', headerBackTitle: '홈' }} />
+              </Stack>
+            </ScoreCardProvider>
+          </ReservationProvider>
+        </ParkContentProvider>
+      </UiSettingsProvider>
     </ThemeProvider>
   );
 }

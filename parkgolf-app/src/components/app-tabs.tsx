@@ -17,19 +17,19 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Icon sf="house.fill" md="home" />
       </NativeTabs.Trigger>
 
+      <NativeTabs.Trigger name="score">
+        <NativeTabs.Trigger.Label>점수표</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="pencil.and.list.clipboard" md="edit_note" />
+      </NativeTabs.Trigger>
+
       <NativeTabs.Trigger name="reserve">
         <NativeTabs.Trigger.Label>예약</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="calendar" md="calendar_month" />
+        <NativeTabs.Trigger.Icon sf="phone.fill" md="call" />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="courses">
-        <NativeTabs.Trigger.Label>코스</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="flag.fill" md="golf_course" />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="my">
-        <NativeTabs.Trigger.Label>내 예약</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="person.crop.circle" md="person" />
+      <NativeTabs.Trigger name="info">
+        <NativeTabs.Trigger.Label>안내</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="info.circle.fill" md="info" />
       </NativeTabs.Trigger>
     </NativeTabs>
   );
