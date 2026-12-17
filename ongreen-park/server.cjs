@@ -1,7 +1,7 @@
 const http=require('node:http'),fs=require('node:fs'),crypto=require('node:crypto');
 const random=()=>crypto.randomBytes(24).toString('hex'),hash=x=>crypto.createHash('sha256').update(x).digest();
 const pw=process.env.ADMIN_PASSWORD||(process.env.VERCEL?'':random().slice(0,20));
-if(pw.length<12)throw Error('관리자 비밀번호는 12자 이상이어야 합니다.');
+if(!process.env.VERCEL&&pw.length<12)throw Error('관리자 비밀번호는 12자 이상이어야 합니다.');
 if(!process.env.ADMIN_PASSWORD&&!process.env.VERCEL)console.log('이번 실행의 관리자 비밀번호',pw);
 const file=process.env.DATA_FILE||'park-data.json',port=Number(process.env.PORT||8093);
 const today=(i=0)=>new Date(Date.now()+32400000+i*86400000).toISOString().slice(0,10);
@@ -23,12 +23,12 @@ async function handler(req,res,b){
  
  const send=(o,status=200)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(o))};
  const op=req.url.split('?')[0].split('/').pop(),uid=(req.headers.cookie||'').match(/(?:^|; )pg=([a-f0-9]{48})(?:;|$)/)?.[1]||random();
- const owner=hash(uid).toString('hex'),token=req.headers['x-park-admin']||'',admin=valid(token);
+ const owner=hash(uid).toString('hex'),token=req.headers['x-park-admin']||'',admin=pw.length>=12&&valid(token);
  res.setHeader('Set-Cookie','pg='+uid+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000'+(process.env.VERCEL||process.env.SECURE_COOKIE==='1'?'; Secure':''));
  let {tickets,closed,posts}=data;
  const mine=tickets.filter(t=>t.owner===owner);
  if(op==='state')return send({closed,posts,tickets:mine.map(({owner,...t})=>t),slots:tickets.filter(x=>!x.cancel&&x.d>=today()).map(({d,t,c,n})=>({d,t,c,n}))});
- if(op==='login'){
+ if(op==='login'){assert(pw.length>=12,'관리자 설정이 필요합니다.',403);
  let ip=req.socket.remoteAddress,tries=(attempts.get(ip)||[]).filter(x=>x>Date.now()-60000);
  assert(tries.length<5,'1분 뒤 다시 시도하세요.',429);tries.push(Date.now());attempts.set(ip,tries);
  assert(typeof b.password==='string'&&crypto.timingSafeEqual(hash(b.password),hash(pw)),'비밀번호가 맞지 않습니다.',401);
