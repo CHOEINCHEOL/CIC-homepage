@@ -41,3 +41,6 @@ example
 # generated native folders
 /ios
 /android
+
+# Supabase 연결 값 (올리지 않음)
+.env

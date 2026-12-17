@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -74,7 +74,7 @@ function StepNo({ n }: { n: number }) {
 function OnlineBooking() {
   const theme = useTheme();
   const { facility, courses } = useParkContent();
-  const { reservations, remaining, reserve, cancel } = useReservations();
+  const { reservations, remaining, reserve, cancel, loadDate } = useReservations();
 
   const days = nextDays(7);
   const firstOpen = days.find((d) => !closedReason(facility, toDateKey(d))) ?? days[0];
@@ -85,6 +85,13 @@ function OnlineBooking() {
   const [players, setPlayers] = useState(Math.min(2, facility.maxPerSlot));
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  // 날짜를 바꾸면 서버에서 시간대별 남은 자리를 다시 불러옴
+  useEffect(() => {
+    loadDate(date);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [date]);
 
   const course = courses.find((c) => c.id === courseId) ?? courses[0];
   const times = teeTimes(facility, date);
@@ -96,11 +103,13 @@ function OnlineBooking() {
     setMessage(null);
   };
 
-  const submit = () => {
-    if (!time || !course) return;
-    const result = reserve({ date, courseId: course.id, time, players });
+  const submit = async () => {
+    if (!time || !course || busy) return;
+    setBusy(true);
+    const result = await reserve({ date, courseId: course.id, time, players });
+    setBusy(false);
     if (typeof result === 'string') return setMessage({ tone: 'error', text: result });
-    setMessage({ tone: 'ok', text: `예약되었습니다. 예약번호 ${result.id}` });
+    setMessage({ tone: 'ok', text: `예약되었습니다. 예약번호 ${result.id.slice(0, 8).toUpperCase()}` });
     setTime(null);
   };
 
@@ -179,7 +188,7 @@ function OnlineBooking() {
         {message ? (
           <ThemedText style={{ fontWeight: 800, color: message.tone === 'error' ? theme.danger : theme.primary }}>{message.text}</ThemedText>
         ) : null}
-        <PrimaryButton label="예약하기" onPress={submit} disabled={!time} />
+        <PrimaryButton label={busy ? '예약하는 중…' : '예약하기'} onPress={submit} disabled={!time || busy} />
         <ThemedText type="small" themeColor="textSecondary">
           요금은 오시는 날 안내소에서 카드로 냅니다.
         </ThemedText>
@@ -196,13 +205,21 @@ function OnlineBooking() {
                 {formatDateKo(r.date)} {r.time}
               </ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
-                {courses.find((c) => c.id === r.courseId)?.name ?? r.courseId} · {r.players}명 · 예약번호 {r.id}
+                {courses.find((c) => c.id === r.courseId)?.name ?? r.courseId} · {r.players}명 · 예약번호 {r.id.slice(0, 8).toUpperCase()}
               </ThemedText>
               {past ? (
                 <ThemedText type="smallBold" themeColor="textSecondary">이용 완료</ThemedText>
               ) : confirmId === r.id ? (
                 <View style={{ gap: Spacing.two }}>
-                  <PrimaryButton tone="danger" label="예약 취소 확정" onPress={() => { cancel(r.id); setConfirmId(null); }} />
+                  <PrimaryButton
+                    tone="danger"
+                    label="예약 취소 확정"
+                    onPress={async () => {
+                      const err = await cancel(r.id);
+                      setConfirmId(null);
+                      if (err) setMessage({ tone: 'error', text: err });
+                    }}
+                  />
                   <PrimaryButton tone="ghost" label="돌아가기" onPress={() => setConfirmId(null)} />
                 </View>
               ) : (

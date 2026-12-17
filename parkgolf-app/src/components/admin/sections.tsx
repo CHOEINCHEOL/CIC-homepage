@@ -10,6 +10,7 @@ import { coursePar, type Course, type Facility, type Hole, type ParkContent } fr
 import { useTheme } from '@/hooks/use-theme';
 import { toDateKey } from '@/lib/date';
 import { pickPhoto } from '@/lib/pick-photo';
+import { serverMode } from '@/lib/supabase';
 import { useParkContent } from '@/store/park-content';
 import { useReservations } from '@/store/reservations';
 
@@ -260,6 +261,8 @@ export function NoticesEditor({ draft, update }: EditorProps) {
   const [tag, setTag] = useState('공지');
   const [warn, setWarn] = useState(false);
   const [photoUri, setPhotoUri] = useState<string | undefined>();
+  const [uploading, setUploading] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
 
   const add = () => {
     update((d) => ({
@@ -295,10 +298,25 @@ export function NoticesEditor({ draft, update }: EditorProps) {
         </View>
         {photoUri ? <Image source={{ uri: photoUri }} style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: 12 }} /> : null}
         <View style={{ flexDirection: 'row', gap: Spacing.two }}>
-          <Chip label={photoUri ? '사진 바꾸기' : '사진 올리기'} onPress={async () => setPhotoUri((await pickPhoto()) ?? photoUri)} />
+          <Chip
+            label={uploading ? '올리는 중…' : photoUri ? '사진 바꾸기' : '사진 올리기'}
+            disabled={uploading}
+            onPress={async () => {
+              setUploading(true);
+              setPhotoError(null);
+              try {
+                setPhotoUri((await pickPhoto()) ?? photoUri);
+              } catch (e) {
+                setPhotoError((e as Error).message);
+              } finally {
+                setUploading(false);
+              }
+            }}
+          />
           {photoUri ? <Chip label="사진 빼기" onPress={() => setPhotoUri(undefined)} /> : null}
         </View>
-        <PrimaryButton label="공지 목록에 추가" onPress={add} disabled={!title.trim()} />
+        {photoError ? <ThemedText style={{ color: theme.danger }}>{photoError}</ThemedText> : null}
+        <PrimaryButton label="공지 목록에 추가" onPress={add} disabled={!title.trim() || uploading} />
         <ThemedText type="small" themeColor="textSecondary">
           추가한 뒤 아래 &apos;저장하고 게시하기&apos;를 눌러야 이용자에게 보입니다.
         </ThemedText>
@@ -333,6 +351,7 @@ export function CoursesEditor({ draft, update }: EditorProps) {
   const [selectedId, setSelectedId] = useState(draft.courses[0]?.id ?? '');
   const course = draft.courses.find((c) => c.id === selectedId) ?? draft.courses[0];
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   const setCourse = (patch: Partial<Course>) =>
     update((d) => ({ ...d, courses: d.courses.map((c) => (c.id === course.id ? { ...c, ...patch } : c)) }));
@@ -376,10 +395,19 @@ export function CoursesEditor({ draft, update }: EditorProps) {
           {course.photoUri ? <Image source={{ uri: course.photoUri }} style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: 12 }} /> : null}
           <View style={{ flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap' }}>
             <Chip
-              label={course.photoUri ? '코스 사진 바꾸기' : '코스 사진 올리기'}
+              label={uploading ? '올리는 중…' : course.photoUri ? '코스 사진 바꾸기' : '코스 사진 올리기'}
+              disabled={uploading}
               onPress={async () => {
-                const uri = await pickPhoto();
-                if (uri) setCourse({ photoUri: uri });
+                setUploading(true);
+                setDeleteError(null);
+                try {
+                  const uri = await pickPhoto();
+                  if (uri) setCourse({ photoUri: uri });
+                } catch (e) {
+                  setDeleteError((e as Error).message);
+                } finally {
+                  setUploading(false);
+                }
               }}
             />
             {course.photoUri ? <Chip label="사진 빼기" onPress={() => setCourse({ photoUri: undefined })} /> : null}
@@ -411,38 +439,50 @@ export function CoursesEditor({ draft, update }: EditorProps) {
   );
 }
 
-/* ───────────── 보안(PIN) ───────────── */
+/* ───────────── 관리자 암호 변경 ───────────── */
 export function PinEditor() {
   const { changePin } = useParkContent();
   const theme = useTheme();
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
 
   return (
     <Card style={{ gap: Spacing.three }}>
-      <SectionTitle>관리자 PIN 변경</SectionTitle>
-      <Field label="현재 PIN" value={current} onChangeText={setCurrent} secureTextEntry keyboardType="number-pad" maxLength={8} />
-      <Field label="새 PIN (숫자 4~8자리)" value={next} onChangeText={setNext} secureTextEntry keyboardType="number-pad" maxLength={8} />
+      <SectionTitle>관리자 암호 변경</SectionTitle>
+      <Field label="현재 암호" value={current} onChangeText={setCurrent} secureTextEntry autoCapitalize="none" />
+      <Field
+        label={serverMode ? '새 암호 (8자 이상)' : '새 암호 (숫자 4~8자리)'}
+        value={next}
+        onChangeText={setNext}
+        secureTextEntry
+        autoCapitalize="none"
+        autoComplete="new-password"
+      />
       {msg ? (
         <ThemedText type="smallBold" style={{ color: msg.ok ? theme.primary : theme.danger }}>
           {msg.text}
         </ThemedText>
       ) : null}
       <PrimaryButton
-        label="PIN 변경"
-        onPress={() => {
-          const err = changePin(current, next);
-          setMsg(err ? { ok: false, text: err } : { ok: true, text: 'PIN을 변경했습니다.' });
+        label={busy ? '바꾸는 중…' : '암호 바꾸기'}
+        onPress={async () => {
+          setBusy(true);
+          const err = await changePin(current, next);
+          setBusy(false);
+          setMsg(err ? { ok: false, text: err } : { ok: true, text: '암호를 바꿨습니다.' });
           if (!err) {
             setCurrent('');
             setNext('');
           }
         }}
-        disabled={!current || !next}
+        disabled={!current || !next || busy}
       />
       <ThemedText type="small" themeColor="textSecondary">
-        지금 PIN은 이 기기 안에서만 확인하는 개발용 잠금입니다. 실제 운영 전에는 서버 로그인(관리자 계정)으로 바꿔야 합니다.
+        {serverMode
+          ? '암호는 서버(Supabase)가 확인합니다. 앱 안에는 암호가 저장되지 않습니다.'
+          : '기기 안 모드의 암호는 이 기기에서만 확인하는 개발용 잠금입니다. 실제 운영은 서버를 연결해 주세요.'}
       </ThemedText>
     </Card>
   );
