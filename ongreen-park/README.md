@@ -16,3 +16,6 @@ mobile에서 npm ci 후 EXPO_PUBLIC_PARK_URL에 HTTPS 서버 루트 주소(끝�
 
 ## 검증
 독립된 시험 데이터로 로컬 서버를 실행한 뒤 같은 ADMIN_PASSWORD를 설정하고 Python Playwright 및 Chromium 환경에서 python test.py 실행. 실제 운영 서버에 실행하지 마세요. QR Code Generator는 Kazuhiko Arase의 MIT 라이선스 라이브러리입니다.
+
+## 휴대폰 설치와 검사
+https://ongreen-park.vercel.app/ 접속 후 이용 안내 → 온그린 앱 설치. Android Chrome 메뉴 또는 iOS Safari 공유에서 홈 화면에 추가 가능. 앱 아이콘으로 열어 점수 1인 9홀을 기준 타수로 입력하면 33타임. 첫 방문은 온라인 상태에서 진행. 점수는 브라우저 저장소에 보관되며 앱을 제거하거나 사이트 데이터를 지우면 사라질 수 있음. 예약, 공지 갱신 및 관리자 인증에는 네트워크 필요. 앱과 브라우저의 쿠키가 다르면 각 예약 내역도 분리됨.

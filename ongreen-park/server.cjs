@@ -5,7 +5,7 @@ if(!process.env.VERCEL&&pw.length<12)throw Error('관리자 비밀번호는 12�
 if(!process.env.ADMIN_PASSWORD&&!process.env.VERCEL)console.log('이번 실행의 관리자 비밀번호',pw);
 const file=process.env.DATA_FILE||'park-data.json',port=Number(process.env.PORT||8093);
 const today=(i=0)=>new Date(Date.now()+32400000+i*86400000).toISOString().slice(0,10);
-const empty=()=>({closed:[],tickets:[],posts:[{id:random(),title:'방문 전 휴장일을 확인하세요',body:'휴장 시 입장이 중지됩니다. 내 예약에서 취소할 수 있습니다.',date:today()}]});
+const empty=()=>({closed:[],tickets:[],posts:[{id:'welcome',title:'방문 전 휴장일을 확인하세요',body:'휴장 시 입장이 중지됩니다. 내 예약에서 취소할 수 있습니다.',date:today()}]});
 const sessions=new Map(),attempts=new Map();
 function assert(ok,msg='잘못된 요청입니다.',status=400){if(!ok)throw {msg,status}}
 async function handler(req,res,b){
@@ -67,6 +67,9 @@ async function handler(req,res,b){
 async function route(req,res){
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Frame-Options','DENY');res.setHeader('X-Content-Type-Options','nosniff');
  try{
+ if(req.method==='GET'&&['/icon192.png','/icon512.png','/manifest.webmanifest','/sw.js'].includes(req.url)){
+ res.setHeader('Content-Type',req.url.endsWith('png')?'image/png':req.url.endsWith('js')?'application/javascript':'application/manifest+json');
+ return res.end(fs.readFileSync(__dirname+'/public'+req.url))}
  if(req.method==='GET'&&['/','/index.html'].includes(req.url)){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(fs.readFileSync('index.html','utf8').replace('window.connected=false','window.connected=true'))}
  assert(req.method==='POST'&&req.url.startsWith('/api/')&&req.headers['content-type']==='application/json','허용되지 않은 요청입니다.',403);
  if(req.headers.origin)assert(new URL(req.headers.origin).host===req.headers.host||new URL(req.headers.origin).hostname===process.env.CODEX_PREVIEW_HOST,'출처 오류',403);
